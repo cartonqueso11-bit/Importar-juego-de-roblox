@@ -1,0 +1,338 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4">
+  <External>null</External>
+  <External>null</External>
+  <Item class="Workspace" referent="RBX0">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="FilteringEnabled">true</bool>
+    </Properties>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX1">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX2">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX3">
+        <Properties>
+          <string name="Name">StudioMobiClient</string>
+          <ProtectedString name="Source">-- STUDIO MOBI PRO | Client editor
+-- Mobile-friendly in-experience building tools.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local remote = ReplicatedStorage:WaitForChild("StudioMobiSaveLoad", 15)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "StudioMobiPRO"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 50
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local selected
+local currentColor = Color3.fromRGB(70, 145, 255)
+local moveStep = 1
+local objects = workspace:FindFirstChild("StudioMobiObjects")
+if not objects then
+    objects = Instance.new("Folder")
+    objects.Name = "StudioMobiObjects"
+    objects.Parent = workspace
+end
+
+local function make(className, parent, props)
+    local obj = Instance.new(className)
+    for key, value in pairs(props or {}) do obj[key] = value end
+    obj.Parent = parent
+    return obj
+end
+
+local root = make("Frame", gui, {
+    Name = "Main", Size = UDim2.fromScale(0.98, 0.94),
+    Position = UDim2.fromScale(0.01, 0.03),
+    BackgroundColor3 = Color3.fromRGB(24, 27, 36),
+    BorderSizePixel = 0
+})
+make("UICorner", root, {CornerRadius = UDim.new(0, 12)})
+make("TextLabel", root, {
+    Name = "Header", Size = UDim2.new(1, 0, 0, 42),
+    BackgroundColor3 = Color3.fromRGB(15, 18, 25),
+    Text = "STUDIO MOBI PRO  |  BUILD MODE",
+    TextColor3 = Color3.new(1,1,1), TextScaled = true,
+    Font = Enum.Font.GothamBold, BorderSizePixel = 0
+})
+
+local status = make("TextLabel", root, {
+    Name = "Status", Position = UDim2.new(0, 8, 0, 46),
+    Size = UDim2.new(1, -16, 0, 26),
+    BackgroundTransparency = 1, Text = "Listo: selecciona una herramienta",
+    TextColor3 = Color3.fromRGB(210, 220, 240),
+    TextScaled = true, Font = Enum.Font.Gotham
+})
+local function say(msg) status.Text = tostring(msg) end
+
+local scroll = make("ScrollingFrame", root, {
+    Name = "Tools", Position = UDim2.new(0, 8, 0, 76),
+    Size = UDim2.new(1, -16, 1, -84),
+    BackgroundColor3 = Color3.fromRGB(31, 35, 46),
+    BorderSizePixel = 0, ScrollBarThickness = 6,
+    CanvasSize = UDim2.new(0,0,0,0), AutomaticCanvasSize = Enum.AutomaticSize.Y
+})
+make("UICorner", scroll, {CornerRadius = UDim.new(0, 8)})
+local grid = make("UIGridLayout", scroll, {
+    CellSize = UDim2.new(0.31, 0, 0, 42),
+    CellPadding = UDim2.new(0.02, 0, 0, 7),
+    SortOrder = Enum.SortOrder.LayoutOrder
+})
+make("UIPadding", scroll, {
+    PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8),
+    PaddingRight = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8)
+})
+
+local function button(label, callback)
+    local b = make("TextButton", scroll, {
+        Text = label, TextScaled = true, Font = Enum.Font.GothamSemibold,
+        TextColor3 = Color3.new(1,1,1),
+        BackgroundColor3 = Color3.fromRGB(54, 91, 155),
+        BorderSizePixel = 0
+    })
+    make("UICorner", b, {CornerRadius = UDim.new(0, 7)})
+    b.Activated:Connect(callback)
+    return b
+end
+
+local function choose(part)
+    selected = part
+    if part then say("Seleccionado: " .. part.Name) else say("Sin selección") end
+end
+
+local function createPart(shape, label)
+    local p = Instance.new("Part")
+    p.Name = label or "Part"
+    p.Anchored = true
+    p.Size = shape or Vector3.new(4,1,4)
+    local character = player.Character
+    local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+    p.Position = rootPart and (rootPart.Position + rootPart.CFrame.LookVector * 12) or Vector3.new(0,5,0)
+    p.Color = currentColor
+    p.Material = Enum.Material.SmoothPlastic
+    p.Parent = objects
+    choose(p)
+end
+
+button("+ Bloque", function() createPart(Vector3.new(4,1,4), "Block") end)
+button("+ Esfera", function()
+    createPart(Vector3.new(4,4,4), "Sphere")
+    if selected then selected.Shape = Enum.PartType.Ball end
+end)
+button("+ Cilindro", function()
+    createPart(Vector3.new(3,4,3), "Cylinder")
+    if selected then selected.Shape = Enum.PartType.Cylinder end
+end)
+button("+ Suelo", function()
+    local p = Instance.new("Part")
+    p.Name, p.Size, p.Position = "Floor", Vector3.new(40,1,40), Vector3.new(0,0,0)
+    p.Anchored, p.Color, p.Parent = true, Color3.fromRGB(95,105,115), objects
+    choose(p)
+end)
+button("Seleccionar siguiente", function()
+    local list = objects:GetChildren()
+    table.sort(list, function(a,b) return a.Name &lt; b.Name end)
+    if #list == 0 then choose(nil) return end
+    local index = 0
+    for i,v in ipairs(list) do if v == selected then index = i break end end
+    choose(list[index % #list + 1])
+end)
+button("Duplicar", function()
+    if not selected or not selected:IsA("BasePart") then say("Selecciona una pieza") return end
+    local copy = selected:Clone()
+    copy.Position = selected.Position + Vector3.new(5,0,0)
+    copy.Parent = objects
+    choose(copy)
+end)
+button("Eliminar", function()
+    if selected and selected.Parent == objects then selected:Destroy() choose(nil) else say("No hay pieza seleccionada") end
+end)
+button("Mover +X", function() if selected then selected.Position += Vector3.new(moveStep,0,0) end end)
+button("Mover -X", function() if selected then selected.Position -= Vector3.new(moveStep,0,0) end end)
+button("Mover +Y", function() if selected then selected.Position += Vector3.new(0,moveStep,0) end end)
+button("Mover -Y", function() if selected then selected.Position -= Vector3.new(0,moveStep,0) end end)
+button("Mover +Z", function() if selected then selected.Position += Vector3.new(0,0,moveStep) end end)
+button("Mover -Z", function() if selected then selected.Position -= Vector3.new(0,0,moveStep) end end)
+button("Girar 45°", function() if selected then selected.CFrame *= CFrame.Angles(0, math.rad(45), 0) end end)
+button("Escala +", function() if selected then selected.Size += Vector3.new(1,1,1) end end)
+button("Escala -", function()
+    if selected then selected.Size = Vector3.new(
+        math.max(1,selected.Size.X-1), math.max(1,selected.Size.Y-1),
+        math.max(1,selected.Size.Z-1)) end
+end)
+button("Cambiar color", function()
+    if selected then
+        currentColor = Color3.fromHSV(math.random(), 0.75, 1)
+        selected.Color = currentColor
+    end
+end)
+button("Material siguiente", function()
+    if selected then
+        local mats = {Enum.Material.SmoothPlastic, Enum.Material.Wood,
+            Enum.Material.Metal, Enum.Material.Neon, Enum.Material.Concrete,
+            Enum.Material.Grass, Enum.Material.Glass}
+        local idx = 1
+        for i,m in ipairs(mats) do if selected.Material == m then idx = i break end end
+        selected.Material = mats[idx % #mats + 1]
+    end
+end)
+button("Anclar / liberar", function() if selected then selected.Anchored = not selected.Anchored end end)
+button("Paso: 1", function() moveStep = 1; say("Movimiento: 1 stud") end)
+button("Paso: 5", function() moveStep = 5; say("Movimiento: 5 studs") end)
+button("Ver piezas", function()
+    local names = {}
+    for _,v in ipairs(objects:GetChildren()) do table.insert(names, v.Name) end
+    say("Piezas: " .. #names .. ( #names &gt; 0 and " | " .. table.concat(names, ", ") or ""))
+end)
+button("Guardar proyecto", function()
+    if not remote then say("Guardado no disponible: falta servidor") return end
+    local ok, result = pcall(function() return remote:InvokeServer("save") end)
+    say(ok and tostring(result) or "Error al guardar: " .. tostring(result))
+end)
+button("Cargar proyecto", function()
+    if not remote then say("Carga no disponible: falta servidor") return end
+    local ok, result = pcall(function() return remote:InvokeServer("load") end)
+    say(ok and tostring(result) or "Error al cargar: " .. tostring(result))
+end)
+button("Limpiar proyecto", function()
+    for _,v in ipairs(objects:GetChildren()) do v:Destroy() end
+    choose(nil)
+    say("Proyecto limpio")
+end)
+button("Ocultar editor", function() root.Visible = false end)
+
+local reopen = make("TextButton", gui, {
+    Name = "Reopen", Size = UDim2.new(0, 130, 0, 42),
+    Position = UDim2.new(0, 10, 1, -52), Text = "ABRIR STUDIO",
+    TextScaled = true, TextColor3 = Color3.new(1,1,1),
+    BackgroundColor3 = Color3.fromRGB(35,105,180), Visible = false
+})
+reopen.Activated:Connect(function() root.Visible = true reopen.Visible = false end)
+root:GetPropertyChangedSignal("Visible"):Connect(function()
+    reopen.Visible = not root.Visible
+end)
+say("Studio Mobi PRO listo")
+</ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX4">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="RBX5">
+      <Properties>
+        <string name="Name">StudioMobiSaveLoadServer</string>
+        <ProtectedString name="Source">-- STUDIO MOBI PRO | Server save/load
+-- Requires the experience to be published and API Services enabled.
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local store = DataStoreService:GetDataStore("StudioMobiProjects_v1")
+local remote = ReplicatedStorage:FindFirstChild("StudioMobiSaveLoad")
+if not remote then
+    remote = Instance.new("RemoteFunction")
+    remote.Name = "StudioMobiSaveLoad"
+    remote.Parent = ReplicatedStorage
+end
+
+local function getFolder(player)
+    local folder = workspace:FindFirstChild("StudioMobiObjects")
+    if not folder then
+        folder = Instance.new("Folder")
+        folder.Name = "StudioMobiObjects"
+        folder.Parent = workspace
+    end
+    return folder
+end
+
+local function serialize(folder)
+    local data = {}
+    for _, p in ipairs(folder:GetChildren()) do
+        if p:IsA("BasePart") and #data &lt; 250 then
+            table.insert(data, {
+                name = p.Name,
+                class = p.ClassName,
+                size = {p.Size.X,p.Size.Y,p.Size.Z},
+                pos = {p.Position.X,p.Position.Y,p.Position.Z},
+                rot = {p.Orientation.X,p.Orientation.Y,p.Orientation.Z},
+                color = {p.Color.R,p.Color.G,p.Color.B},
+                material = p.Material.Name,
+                shape = p:IsA("Part") and p.Shape.Name or "Block",
+                anchored = p.Anchored
+            })
+        end
+    end
+    return data
+end
+
+remote.OnServerInvoke = function(player, action)
+    local key = "user_" .. player.UserId
+    local folder = getFolder(player)
+    if action == "save" then
+        local data = serialize(folder)
+        local ok, err = pcall(function() store:SetAsync(key, data) end)
+        if ok then return "Proyecto guardado (" .. #data .. " piezas)" end
+        warn("Studio Mobi save failed:", err)
+        return "No se pudo guardar. Revisa publicación y API Services."
+    elseif action == "load" then
+        local ok, data = pcall(function() return store:GetAsync(key) end)
+        if not ok then return "Error al cargar. Revisa API Services." end
+        if type(data) ~= "table" then return "No hay proyecto guardado." end
+        folder:ClearAllChildren()
+        for _, item in ipairs(data) do
+            local p = Instance.new("Part")
+            p.Name = tostring(item.name or "Part")
+            p.Size = Vector3.new(unpack(item.size))
+            p.Position = Vector3.new(unpack(item.pos))
+            p.Orientation = Vector3.new(unpack(item.rot))
+            p.Color = Color3.new(unpack(item.color))
+            p.Anchored = item.anchored ~= false
+            p.Material = Enum.Material[item.material] or Enum.Material.SmoothPlastic
+            if item.shape and Enum.PartType[item.shape] then p.Shape = Enum.PartType[item.shape] end
+            p.Parent = folder
+        end
+        return "Proyecto cargado (" .. #data .. " piezas)"
+    end
+    return "Acción desconocida"
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    -- Manual save is intentional; avoid unexpected overwrites on exit.
+end)
+</ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX6">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+  </Item>
+  <Item class="StarterGui" referent="RBX7">
+    <Properties>
+      <string name="Name">StarterGui</string>
+    </Properties>
+  </Item>
+  <Item class="Lighting" referent="RBX8">
+    <Properties>
+      <string name="Name">Lighting</string>
+    </Properties>
+  </Item>
+  <Item class="SoundService" referent="RBX9">
+    <Properties>
+      <string name="Name">SoundService</string>
+    </Properties>
+  </Item>
+</roblox>
